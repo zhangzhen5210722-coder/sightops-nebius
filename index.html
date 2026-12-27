@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SightOps — Visual Architecture &amp; Incident Co-Pilot on Nebius AI Cloud</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-box" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+          <rect x="3" y="3" width="30" height="30" rx="9" stroke="#76b900" stroke-width="2.2" />
+          <circle cx="18" cy="18" r="6" stroke="#38bdf8" stroke-width="2.2" />
+          <path d="M18 6v4M18 26v4M6 18h4M26 18h4" stroke="#a3e635" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div>
+        <h1>SightOps <span class="pill-nebius">Nebius AI Cloud + Nemotron 3.5 Super VL</span></h1>
+        <p class="subtitle">Multimodal Cloud Architecture &amp; Production Incident Auditor · Grounded by Tavily · Synthesized via Direct Nebius Token Factory</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span id="backendStatusPill" class="status-pill status-sim">
+        <span class="dot"></span>
+        <span id="backendStatusText">Checking Nebius Backend...</span>
+      </span>
+      <button id="toggleKeysBtn" class="btn btn-ghost" type="button">Live API Settings</button>
+      <button id="exportRfcBtn" class="btn btn-ghost" type="button" disabled>Export RFC (.md)</button>
+      <button id="exportJsonBtn" class="btn btn-primary" type="button" disabled>Export Receipt (.json)</button>
+    </div>
+  </header>
+
+  <!-- Optional Live API Keys Drawer (Direct Nebius / NVIDIA / Tavily — Zero Third-Party Routers) -->
+  <section id="keysDrawer" class="drawer hidden" aria-label="Direct Cloud API Configuration">
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <div>
+          <h3>Direct Cloud Inference Settings (Zero Third-Party Routers)</h3>
+          <p class="muted small">Keys are kept strictly in browser memory for your session or loaded from <code>.env</code> on your Nebius AI Cloud backend. Never logged or persisted to disk.</p>
+        </div>
+        <button id="closeKeysBtn" class="btn btn-ghost small-btn" type="button">Close</button>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="backendUrlInput">Nebius AI Cloud Backend URL</label>
+          <input id="backendUrlInput" class="input mono" type="url" placeholder="http://localhost:8080 (or Nebius VM URL)" />
+        </div>
+        <div class="field">
+          <label for="nvidiaKeyInput">NVIDIA API Key (<code>nemotron-3.5-super-vl-120b-a12b</code>)</label>
+          <input id="nvidiaKeyInput" class="input mono" type="password" placeholder="nvapi-..." />
+        </div>
+        <div class="field">
+          <label for="nebiusKeyInput">Nebius Token Factory Key (Direct API)</label>
+          <input id="nebiusKeyInput" class="input mono" type="password" placeholder="eyJ... (api.tokenfactory.nebius.com)" />
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:10px">
+        <div class="field">
+          <label for="tavilyKeyInput">Tavily Search API Key (Live CVE/Docs Grounding)</label>
+          <input id="tavilyKeyInput" class="input mono" type="password" placeholder="tvly-..." />
+        </div>
+        <div class="field">
+          <label for="modeSelect">Execution Mode</label>
+          <select id="modeSelect" class="input">
+            <option value="auto" selected>Auto (Live Nebius Backend if reachable, else Local Preview)</option>
+            <option value="live">Force Live Nebius Backend (/api/audit)</option>
+            <option value="local">Local Deterministic Verification Preview</option>
+          </select>
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <button id="recheckBackendBtn" class="btn btn-secondary" type="button">Ping Nebius /api/health</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Pipeline Banner -->
+    <section class="pipeline-strip" aria-label="4-Stage Multimodal Pipeline">
+      <div id="stage1Card" class="stage-chip">
+        <span class="stage-num">STAGE 1</span>
+        <strong>NVIDIA Nemotron 3.5 Super VL</strong>
+        <span class="stage-sub">Visual Topology &amp; Spike Parsing</span>
+      </div>
+      <div id="stage2Card" class="stage-chip">
+        <span class="stage-num">STAGE 2</span>
+        <strong>Tavily Search API</strong>
+        <span class="stage-sub">Live CVE, Pricing &amp; Docs Grounding</span>
+      </div>
+      <div id="stage3Card" class="stage-chip">
+        <span class="stage-num">STAGE 3</span>
+        <strong>Nebius Token Factory (Direct)</strong>
+        <span class="stage-sub">IaC Diff Patch &amp; Runbook Synthesis</span>
+      </div>
+      <div id="stage4Card" class="stage-chip">
+        <span class="stage-num">STAGE 4</span>
+        <strong>Nebius AI Cloud Receipt</strong>
+        <span class="stage-sub">SHA-256 Verifiable Audit Bundle</span>
+      </div>
+    </section>
+
+    <!-- Main Workspace Split -->
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: VISUAL INPUT & SCENARIO LOADER -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>1. Visual Evidence Input (Diagram or Dashboard)</h2>
+            <p class="muted small">Drop any architecture diagram / Grafana screenshot, or load a built-in production incident canvas.</p>
+          </div>
+          <span id="inputBadge" class="chip">Ready</span>
+        </div>
+
+        <div class="scenario-pills" id="scenarioPills"></div>
+
+        <div id="dropzone" class="canvas-stage" tabindex="0">
+          <canvas id="blueprintCanvas" width="960" height="540" class="hidden"></canvas>
+          <img id="previewImage" alt="Uploaded architecture or incident dashboard preview" />
+          <div class="upload-bar">
+            <label class="file-btn">
+              <input id="imageUploadInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              Upload PNG / JPG Diagram
+            </label>
+            <span id="imageMetaText" class="muted small mono">960×540 PNG · Ready for Nemotron 3.5 Super VL</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:12px">
+          <label for="contextNotesInput">Operator Context / Incident Symptoms</label>
+          <textarea id="contextNotesInput" class="input textarea-sm" rows="2" placeholder="e.g. Preparing for 12x traffic spike or diagnosing GPU OOMKills..."></textarea>
+        </div>
+
+        <div class="field" style="margin-top:10px">
+          <label for="iacInput">Optional IaC / Config Snippet (Docker Compose, K8s YAML, Terraform)</label>
+          <textarea id="iacInput" class="input mono textarea-md" rows="6" placeholder="Paste optional YAML / Terraform to receive an exact unified patch diff..."></textarea>
+        </div>
+
+        <div class="run-row">
+          <button id="runAuditBtn" class="btn btn-primary btn-lg" type="button">Run 4-Stage Visual Audit</button>
+          <span id="runModeHint" class="muted small">Auto-selects Live Nebius Cloud or Local Verification Preview</span>
+        </div>
+        <div id="auditAlert" class="alert hidden"></div>
+      </section>
+
+      <!-- RIGHT COLUMN: LIVE AUDIT OUTPUTS -->
+      <section class="results-col">
+        <!-- Executive KPI Strip -->
+        <div class="grid-4">
+          <article class="kpi-card">
+            <span class="kpi-label">Resilience Score</span>
+            <strong id="kpiScore" class="kpi-val">—</strong>
+            <span id="kpiScoreSub" class="kpi-sub">0–100 architecture grade</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Blast Radius</span>
+            <strong id="kpiBlast" class="kpi-val">—</strong>
+            <span id="kpiFindingsSub" class="kpi-sub">Visual findings count</span>
+          </article>
+          <article class="kpi-card accent-kpi">
+            <span class="kpi-label">Est. Cost Savings</span>
+            <strong id="kpiSavings" class="kpi-val">—</strong>
+            <span class="kpi-sub">Monthly cloud waste avoided</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">SHA-256 Receipt</span>
+            <strong id="kpiHash" class="kpi-val mono small-hash">—</strong>
+            <span id="kpiModeSub" class="kpi-sub">Execution mode</span>
+          </article>
+        </div>
+
+        <!-- Executive Verdict + Risk-Annotated SVG Topology Graph -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>2. Nemotron 3.5 Super VL Risk-Annotated Topology Graph</h2>
+              <p id="verdictText" class="muted small">Run an audit to reconstruct the visual architecture graph with Red/Amber/Green risk markers.</p>
+            </div>
+            <span id="executionBadge" class="chip">Awaiting Audit</span>
+          </div>
+          <div id="topologyGraphBox" class="topology-box">
+            <div class="empty-state">Interactive SVG topology reconstructed from visual image evidence will render here.</div>
+          </div>
+        </div>
+
+        <!-- Tabbed Deep Dive: Findings | IaC Diff Patch | Tavily Citations | Trace -->
+        <div class="card">
+          <nav class="result-tabs" role="tablist">
+            <button class="rtab active" data-rtab="findings" type="button">Visual Findings &amp; Plan</button>
+            <button class="rtab" data-rtab="patch" type="button">Executable IaC Diff Patch</button>
+            <button class="rtab" data-rtab="tavily" type="button">Tavily Live Grounding</button>
+            <button class="rtab" data-rtab="trace" type="button">Nebius Pipeline Trace</button>
+          </nav>
+
+          <div id="rtab-findings" class="rpanel active">
+            <div id="findingsList" class="stack-list">
+              <div class="empty-state">Run an audit to inspect visual findings and prioritized P0/P1/P2 remediation steps.</div>
+            </div>
+          </div>
+
+          <div id="rtab-patch" class="rpanel">
+            <div class="patch-head">
+              <span id="patchFilename" class="mono small muted">No patch generated yet</span>
+              <button id="copyPatchBtn" class="btn btn-ghost small-btn" type="button" disabled>Copy Patch Diff</button>
+            </div>
+            <pre id="patchDiffBox" class="code-box">// Unified IaC diff generated by Nebius Token Factory will appear here.</pre>
+            <h3 class="subhead">Verification Runbook Commands</h3>
+            <ul id="runbookList" class="runbook-list mono small"></ul>
+          </div>
+
+          <div id="rtab-tavily" class="rpanel">
+            <div id="citationsList" class="stack-list">
+              <div class="empty-state">Live Tavily search citations grounding each remediation item will appear here.</div>
+            </div>
+          </div>
+
+          <div id="rtab-trace" class="rpanel">
+            <pre id="traceJsonBox" class="code-box">// Nebius AI Cloud + NVIDIA Nemotron 3.5 Super VL + Tavily execution trace & SHA-256 receipt.</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>SightOps · Built for Nebius AI Builder Hackathon 2027 (Nebius AI Cloud · Direct Token Factory · NVIDIA Nemotron 3.5 Super VL · Tavily)</span>
+    <span>MIT Open Source · Zero Third-Party Routers</span>
+  </footer>
+
+  <script src="./blueprints.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
